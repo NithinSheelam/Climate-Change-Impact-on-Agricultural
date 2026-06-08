@@ -1,0 +1,404 @@
+{% extends 'base.html' %}
+{% block main %}
+<style>
+    .result-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .status-card {
+        padding: 4rem 3rem;
+        text-align: center;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .status-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 10px;
+        background: var(--status-color, var(--primary));
+    }
+
+    .outcome-title {
+        font-size: 1.1rem;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        margin-bottom: 1rem;
+    }
+
+    .outcome-value {
+        font-size: 4rem;
+        font-weight: 800;
+        color: var(--status-color, var(--text-main));
+        margin-bottom: 2.5rem;
+        letter-spacing: -0.02em;
+    }
+
+    .analysis-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-bottom: 3rem;
+        text-align: left;
+    }
+
+    .policy-panel {
+        background: var(--card-bg);
+        border-radius: 25px;
+        padding: 2.5rem;
+        border: 1px solid var(--border-color);
+        position: relative;
+        height: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .policy-panel h3 {
+        color: var(--text-main);
+        font-size: 1.3rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: color 0.3s ease;
+    }
+
+    .vulnerability-meter {
+        height: 12px;
+        background: var(--hover-bg);
+        border-radius: 10px;
+        overflow: hidden;
+        margin: 1.5rem 0;
+        transition: background 0.3s ease;
+    }
+
+    .vulnerability-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444);
+        border-radius: 10px;
+        transition: width 1s ease-in-out;
+    }
+
+    .badge-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        margin-top: 1rem;
+    }
+
+    .policy-badge {
+        padding: 0.6rem 1rem;
+        background: rgba(var(--status-rgb), 0.1);
+        color: var(--status-color);
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border: 1px solid rgba(var(--status-rgb), 0.2);
+    }
+
+    .sdg-tag {
+        background: rgba(59, 130, 246, 0.1);
+        color: #60a5fa;
+        border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+
+    .map-container {
+        margin-top: 4rem;
+        padding-top: 4rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .map-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .map-frame {
+        background: #fff;
+        padding: 1.5rem;
+        border-radius: 30px;
+        box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6);
+    }
+
+    .map-image {
+        width: 100%;
+        display: block;
+        border-radius: 15px;
+    }
+
+    .action-bar {
+        position: fixed;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(20px);
+        padding: 1rem 2rem;
+        border-radius: 100px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        gap: 1.5rem;
+        z-index: 1000;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .suitable-box {
+        --status-color: #10b981;
+        --status-rgb: 16, 185, 129;
+    }
+
+    .moderate-box {
+        --status-color: #f59e0b;
+        --status-rgb: 245, 158, 11;
+    }
+
+    .unsuitable-box {
+        --status-color: #ef4444;
+        --status-rgb: 239, 68, 68;
+    }
+
+    /* Policy UI Overlays */
+    #policyOverlay {
+        display: none;
+        margin-top: 2rem;
+    }
+
+    @media print {
+
+        .action-bar,
+        .btn,
+        .cta-row,
+        .action-row,
+        button {
+            display: none !important;
+        }
+
+        body {
+            background: white !important;
+            color: black !important;
+        }
+
+        .glass-panel {
+            border: 1px solid #eee !important;
+            background: white !important;
+            box-shadow: none !important;
+            color: black !important;
+        }
+
+        .outcome-value,
+        h1,
+        h2,
+        h3,
+        p,
+        span {
+            color: black !important;
+        }
+
+        .policy-panel {
+            background: #fafafa !important;
+            border: 1px solid #ddd !important;
+            height: auto !important;
+            margin-bottom: 20px !important;
+        }
+    }
+</style>
+
+<div class="result-container">
+    <div
+        class="glass-panel status-card {% if outcome == 'Highly Suitable' %}suitable-box{% elif outcome == 'Moderate' %}moderate-box{% else %}unsuitable-box{% endif %}">
+        <div class="outcome-title">Intelligence Result: Eurasia Landmass</div>
+        <div class="outcome-value">{{ outcome }}</div>
+
+        <div id="mainAnalysis">
+            <div class="analysis-grid">
+                <div class="policy-panel">
+                    <h3><i class="fas fa-brain"></i> Adaptive Insights</h3>
+                    <div style="margin-bottom: 1.5rem;">
+                        <span
+                            style="font-size: 0.8rem; color: var(--primary); font-weight: 700; text-transform: uppercase;">Scientific
+                            Rationale</span>
+                        <p style="font-size: 1.1rem; line-height: 1.6; color: var(--text-dim); margin-top: 0.5rem;">
+                            {{ why }}
+                        </p>
+                    </div>
+                    <div
+                        style="margin-top: 1.5rem; padding: 1rem; background: rgba(16, 185, 129, 0.05); border-left: 3px solid var(--primary); border-radius: 6px;">
+                        <div
+                            style="font-size: 0.75rem; color: var(--primary); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+                            <i class="fas fa-layer-group"></i> Geospatial Analysis Layers
+                        </div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
+                            {% for layer in map_layers %}
+                            <span
+                                style="display: inline-flex; align-items: center; gap: 0.25rem; background: var(--card-bg); padding: 0.4rem 0.8rem; border-radius: 6px; border: 1px solid var(--border-color); color: var(--text-main); font-size: 0.8rem; font-weight: 600;">
+                                <i class="fas fa-map-marked-alt" style="color: var(--primary); font-size: 0.7rem;"></i>
+                                {{ layer }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                        <p style="font-size: 0.75rem; color: var(--text-dim); margin: 0;">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Resolution:</strong> 0.1° × 0.1° |
+                            <strong>Cartography:</strong> Scientific-grade Stix/Times fonts
+                        </p>
+                    </div>
+                    <div>
+                        <span
+                            style="font-size: 0.8rem; color: #f59e0b; font-weight: 700; text-transform: uppercase;">Recommended
+                            Cultivars</span>
+                        <p style="font-size: 1.3rem; color: var(--text-main); font-weight: 700; margin-top: 0.5rem;"><i
+                                class="fas fa-seedling"></i> {{ crops }}</p>
+                    </div>
+                </div>
+
+                <div class="policy-panel" style="background: rgba(16, 185, 129, 0.05);">
+                    <h3><i class="fas fa-shield-alt"></i> Policy & Sustainability</h3>
+                    <div
+                        style="margin-bottom: 2rem; padding: 1.5rem; background: linear-gradient(135deg, rgba(239, 68, 68, 0.05) 0%, rgba(245, 158, 11, 0.05) 50%, rgba(16, 185, 129, 0.05) 100%); border-radius: 12px; border: 1px solid var(--border-color);">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <div>
+                                <div
+                                    style="font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.25rem;">
+                                    <i class="fas fa-exclamation-triangle"></i> Risk Assessment
+                                </div>
+                                <span style="font-size: 1rem; font-weight: 700; color: var(--text-main);">Vulnerability
+                                    Index</span>
+                            </div>
+                            <div style="text-align: right;">
+                                <div
+                                    style="font-size: 2rem; font-weight: 900; color: {% if vulnerability < 30 %}#10b981{% elif vulnerability < 60 %}#f59e0b{% else %}#ef4444{% endif %}; line-height: 1;">
+                                    {{ vulnerability|floatformat:1 }}%
+                                </div>
+                                <div
+                                    style="font-size: 0.7rem; font-weight: 600; color: {% if vulnerability < 30 %}#10b981{% elif vulnerability < 60 %}#f59e0b{% else %}#ef4444{% endif %}; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.25rem;">
+                                    {% if vulnerability < 30 %} Low Risk {% elif vulnerability < 60 %} Moderate Risk {%
+                                        else %} High Risk {% endif %} </div>
+                                </div>
+                            </div>
+                            <div class="vulnerability-meter">
+                                <div class="vulnerability-fill" id="vulnerabilityBar"
+                                    data-value="{{ vulnerability|default:0 }}"></div>
+                            </div>
+                            <div
+                                style="display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 0.65rem; color: var(--text-dim);">
+                                <span>0% Low</span>
+                                <span>50% Moderate</span>
+                                <span>100% High</span>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 1.5rem;">
+                            <span
+                                style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--text-dim);">Climate
+                                Scenario</span>
+                            <p style="font-weight: 700; color: var(--text-main);">{{ rcp_future }}</p>
+                        </div>
+                        <div class="badge-group">
+                            {% for sdg in sdgs %}<span class="policy-badge sdg-tag">{{ sdg }}</span>{% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analysis-grid" style="grid-template-columns: repeat(3, 1fr);">
+                    {% for driver in drivers %}
+                    <div class="glass-panel"
+                        style="padding: 1.5rem; text-align: center; border-color: rgba(var(--status-rgb), 0.3);">
+                        <i class="fas fa-exclamation-triangle"
+                            style="color: var(--status-color); margin-bottom: 0.5rem;"></i>
+                        <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">{{ driver }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Policy Brief Overlay (Animated) -->
+            <div id="policyBrief" style="display: none;" class="policy-panel">
+                <h2 style="font-size: 2rem; color: var(--primary); margin-bottom: 2rem;"><i
+                        class="fas fa-file-invoice"></i>
+                    Strategic Policy Brief</h2>
+                <div style="text-align: left; color: var(--text-main); line-height: 1.8;">
+                    <p><strong>To:</strong> Regional Agricultural Commission</p>
+                    <p><strong>Classification:</strong> {{ outcome }} Agricultural Zone</p>
+                    <hr style="border: none; border-top: 1px solid var(--border-color); margin: 1.5rem 0;">
+                    <p>Based on current climate projections and regional soil indexing, this location exhibits a
+                        vulnerability score of <strong>{{ vulnerability|floatformat:1 }}%</strong>. Local adaptation
+                        strategies must prioritize <strong>{{ what_to_do }}</strong> to ensure resilience.</p>
+                    <p>Alignment with <strong>UN SDG 13 (Climate Action)</strong> is mandatory for regional development
+                        grants in this sector.</p>
+                </div>
+            </div>
+
+            <div class="map-container">
+                <div class="map-header">
+                    <div style="text-align: left;">
+                        <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Spatio-Temporal Mapping</h2>
+                        <p style="color: var(--text-dim);">High-resolution probability distribution across Eurasia.</p>
+                    </div>
+                    <div style="display: flex; gap: 1rem;">
+                        <button onclick="window.print()" class="btn"
+                            style="background: #fff; color: #000; font-weight: 700;"><i class="fas fa-file-export"></i>
+                            High-Res PDF</button>
+                        <button onclick="shareLink()" class="btn"
+                            style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2);"><i
+                                class="fas fa-share-alt"></i> Share Report</button>
+                    </div>
+                </div>
+                <div class="map-frame"><img src="data:image/png;base64,{{ map_image }}" alt="Map" class="map-image">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="action-bar">
+        <a href="/prediction"
+            style="color: #fff; text-decoration: none; font-weight: 700; display: flex; align-items: center; gap: 8px;"><i
+                class="fas fa-redo"></i> New Simulation</a>
+        <div style="width: 1px; height: 20px; background: rgba(255,255,255,0.2);"></div>
+        <a href="/"
+            style="color: #fff; text-decoration: none; font-weight: 700; display: flex; align-items: center; gap: 8px;"><i
+                class="fas fa-home"></i> Home</a>
+        <div style="width: 1px; height: 20px; background: rgba(255,255,255,0.2);"></div>
+        <span onclick="togglePolicyMode()" id="pModeText"
+            style="color: var(--primary); font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+            <i class="fas fa-file-alt"></i> Policy Mode: <span id="pStatusText">ON</span>
+        </span>
+    </div>
+
+    <script>
+        let policyOn = true;
+        function togglePolicyMode() {
+            policyOn = !policyOn;
+            document.getElementById('pStatusText').innerText = policyOn ? 'ON' : 'OFF';
+            document.getElementById('pModeText').style.color = policyOn ? 'var(--primary)' : '#94a3b8';
+            document.getElementById('policyBrief').style.display = policyOn ? 'block' : 'none';
+            document.getElementById('mainAnalysis').style.display = policyOn ? 'none' : 'block';
+        }
+
+        function shareLink() {
+            const url = window.location.href;
+            navigator.clipboard.writeText(url).then(() => {
+                alert("Report link copied to clipboard!");
+            });
+        }
+
+        // Initialize Visibility and Vulnerability Bar
+        window.onload = () => {
+            document.getElementById('policyBrief').style.display = 'block';
+            document.getElementById('mainAnalysis').style.display = 'none';
+
+            // Set vulnerability bar width
+            const vulnerabilityBar = document.getElementById('vulnerabilityBar');
+            if (vulnerabilityBar) {
+                const vulnerabilityValue = parseFloat(vulnerabilityBar.getAttribute('data-value')) || 0;
+                vulnerabilityBar.style.width = vulnerabilityValue + '%';
+            }
+        };
+    </script>
+    {% endblock %}

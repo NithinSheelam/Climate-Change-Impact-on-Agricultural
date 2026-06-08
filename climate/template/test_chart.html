@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Analytics Test</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+
+<body style="background: #0f172a; color: white; padding: 20px;">
+    <h1>Chart.js Test</h1>
+    <div style="width: 600px; height: 400px; background: rgba(30, 41, 59, 0.5); padding: 20px; border-radius: 16px;">
+        <canvas id="testChart"></canvas>
+    </div>
+
+    <script>
+        console.log('Chart.js loaded:', typeof Chart !== 'undefined');
+
+        const ctx = document.getElementById('testChart').getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar'],
+                datasets: [{
+                    label: 'Test Data',
+                    data: [12, 19, 3],
+                    backgroundColor: '#10b981'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+
+        console.log('Chart created successfully!');
+    </script>
+</body>
+
+</html>

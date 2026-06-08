@@ -1,0 +1,405 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+{% block main %}
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+<style>
+    .lab-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        color: var(--text-main);
+        transition: color 0.3s ease;
+    }
+
+    .lab-header {
+        padding: 2rem;
+        background: rgba(16, 185, 129, 0.05);
+        border-radius: 20px;
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s ease;
+    }
+
+    [data-theme="light"] .lab-header {
+        background: rgba(16, 185, 129, 0.08);
+        border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .lab-header h1 {
+        color: var(--text-main);
+        transition: color 0.3s ease;
+    }
+
+    .lab-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .lab-panel {
+        background: var(--card-bg);
+        border-radius: 25px;
+        padding: 2rem;
+        border: 1px solid var(--border-color);
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+    }
+
+    .lab-card-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-main);
+        transition: color 0.3s ease;
+    }
+
+    .sim-controls {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .sim-controls span {
+        color: var(--text-dim);
+        transition: color 0.3s ease;
+    }
+
+    .sim-slider {
+        width: 100%;
+        height: 6px;
+        background: var(--hover-bg);
+        border-radius: 10px;
+        appearance: none;
+        outline: none;
+        transition: all 0.3s ease;
+    }
+
+    [data-theme="dark"] .sim-slider {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .sim-slider::-webkit-slider-thumb {
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        background: var(--primary);
+        border-radius: 50%;
+        cursor: pointer;
+        border: 3px solid var(--text-main);
+        transition: border-color 0.3s ease;
+    }
+
+    .sim-slider::-moz-range-thumb {
+        width: 18px;
+        height: 18px;
+        background: var(--primary);
+        border-radius: 50%;
+        cursor: pointer;
+        border: 3px solid var(--text-main);
+        transition: border-color 0.3s ease;
+    }
+
+    .sim-value {
+        color: var(--primary);
+        font-weight: 800;
+        font-size: 1.2rem;
+    }
+
+    .lab-panel select {
+        width: 100%;
+        padding: 0.8rem;
+        border-radius: 12px;
+        background: var(--hover-bg);
+        border: 2px solid var(--primary);
+        color: var(--text-main);
+        outline: none;
+        font-weight: 600;
+        cursor: pointer;
+        appearance: auto;
+        transition: all 0.3s ease;
+    }
+
+    [data-theme="dark"] .lab-panel select {
+        background: rgba(15, 23, 42, 0.8);
+        color: #fff;
+    }
+
+    .lab-panel select option {
+        background: var(--card-bg);
+        color: var(--text-main);
+    }
+
+    [data-theme="dark"] .lab-panel select option {
+        background: #1e293b;
+        color: #fff;
+    }
+
+    .lab-panel label {
+        color: var(--text-main);
+        transition: color 0.3s ease;
+    }
+
+    .lab-panel hr {
+        border: none;
+        border-top: 1px solid var(--border-color);
+        margin: 0.5rem 0;
+        transition: border-color 0.3s ease;
+    }
+
+    .viz-placeholder {
+        height: 400px;
+        display: block;
+        background: var(--hover-bg);
+        border-radius: 15px;
+        border: 1px dashed var(--border-color);
+        color: var(--text-dim);
+        overflow: hidden;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+    [data-theme="dark"] .viz-placeholder {
+        background: rgba(0, 0, 0, 0.2);
+    }
+
+    #simStats {
+        margin-top: 2rem;
+        padding: 1.5rem;
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid var(--primary);
+        border-radius: 15px;
+        transition: all 0.3s ease;
+    }
+
+    #simStats h4 {
+        margin-bottom: 0.8rem;
+        color: var(--primary);
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 0.1em;
+    }
+</style>
+
+<div class="lab-container">
+    <div class="lab-header">
+        <div>
+            <h1 style="font-size: 2.5rem; letter-spacing: -0.02em;">Climate Intelligence Lab <span
+                    style="font-size: 1rem; color: var(--primary); text-transform: uppercase;">Next-Gen Beta</span></h1>
+            <p style="color: var(--text-dim);">Interactive research-grade simulation module for risk forecasting and
+                policy modeling.</p>
+        </div>
+    </div>
+
+    <div class="lab-grid">
+        <div class="lab-panel">
+            <h3 style="margin-bottom: 2rem;"><i class="fas fa-vial"></i> What-If Simulation Studio</h3>
+            <div class="sim-controls">
+                {% for key, label_text in feature_labels.items %}
+                <div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.8rem;">
+                        <span style="font-weight: 600;">{{ label_text }}</span>
+                        <span id="label-{{ key }}" class="sim-value">{{ defaults|get_item:key }}</span>
+                    </div>
+                    <input type="range" class="sim-slider sim-param" data-key="{{ key }}"
+                        min="{% if 'Soil' in label_text %}0{% elif 'Rain' in label_text %}100{% elif 'Temp' in label_text %}-10{% else %}0{% endif %}"
+                        max="{% if 'Soil' in label_text %}1{% elif 'Rain' in label_text %}2500{% elif 'Temp' in label_text %}50{% else %}1{% endif %}"
+                        step="{% if 'Soil' in label_text or 'Water' in label_text %}0.01{% else %}1{% endif %}"
+                        value="{{ defaults|get_item:key }}">
+                </div>
+                {% endfor %}
+
+                <hr class="divider">
+
+                <div style="margin-bottom: 1rem;">
+                    <label class="input-label"
+                        style="font-size: 0.9rem; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em;">
+                        <i class="fas fa-layer-group"></i> Categorical Parameters
+                    </label>
+                    <p style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.25rem;">
+                        Select emission scenarios, resource access, and risk levels
+                    </p>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem;">
+                    {% if categorical_features %}
+                    {% for key, cat_data in categorical_features.items %}
+                    <div>
+                        <label class="input-label">
+                            {% if 'CO2' in key %}
+                            <span style="color: var(--primary); font-weight: 800;">1.</span> CO2 Emission Scenario
+                            {% elif 'Irrigation' in key %}
+                            <span style="color: var(--primary); font-weight: 800;">2.</span> Irrigation Level
+                            {% elif 'Fertilizer' in key %}
+                            <span style="color: var(--primary); font-weight: 800;">3.</span> Fertilizer Access
+                            {% elif 'Degradation' in key or 'Risk' in key %}
+                            <span style="color: var(--primary); font-weight: 800;">4.</span> Land Degradation Risk
+                            {% else %}
+                            {{ cat_data.label }}
+                            {% endif %}
+                        </label>
+                        <select class="select-input sim-param" data-key="{{ key }}">
+                            {% for opt in cat_data.options %}
+                            <option value="{{ opt }}" {% ifequal opt defaults|get_item:key %}selected{% endifequal %}>
+                                {% if opt == "Low" %}🟢 Low
+                                {% elif opt == "Medium" %}🟡 Medium
+                                {% elif opt == "Moderate" %}🟡 Moderate
+                                {% elif opt == "High" %}🔴 High
+                                {% elif opt == "Good" %}✅ Good
+                                {% elif opt == "Poor" %}⚠️ Poor
+                                {% else %}{{ opt }}
+                                {% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <div id="simStats">
+                <h4>
+                    Intelligence Forecast</h4>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span id="simOutcome" style="font-size: 1.8rem; font-weight: 800;">CALCULATING...</span>
+                    <span id="simVulnerability" style="font-size: 1.4rem; font-weight: 600; color: #ef4444;">--%
+                        Risk</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="lab-panel">
+            <h3 style="margin-bottom: 2rem;"><i class="fas fa-brain"></i> AI Explainability Lab (Feature Importance)
+            </h3>
+            <div id="shapChart" class="viz-placeholder">Rendering SHAP Radar...</div>
+            <p style="margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-dim); line-height: 1.6;">
+                <i class="fas fa-info-circle"></i> This radar chart visualizes the contribution of each climate driver
+                to the outcome. High deviation from center indicates a primary driver for land suitability.
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function getParamValue(key) {
+        const p = document.querySelector(`.sim-param[data-key="${key}"]`);
+        if (!p) return 0;
+        if (p.tagName === 'SELECT') return p.value;
+        return parseFloat(p.value);
+    }
+
+    const params = document.querySelectorAll('.sim-param');
+    params.forEach(p => {
+        const eventName = p.tagName === 'SELECT' ? 'change' : 'input';
+        p.addEventListener(eventName, e => {
+            const key = e.target.dataset.key;
+            const val = e.target.value;
+            const label = document.getElementById(`label-${key}`);
+            if (label) {
+                label.innerText = (key.includes('Index') || key.includes('Risk')) ? parseFloat(val).toFixed(2) : val;
+            }
+            runMiniModel();
+        });
+    });
+
+    function runMiniModel() {
+        const temp = getParamValue("Temperature_C");
+        const rain = getParamValue("Annual_Rainfall_mm");
+        const soil = getParamValue("Soil_Quality_Index");
+        const water = getParamValue("Water_Availability_Index");
+        const co2 = getParamValue("CO2_Emission_Scenario");
+        const deg = getParamValue("Land_Degradation_Risk");
+        const fert = getParamValue("Fertilizer_Access");
+
+        const multi = (val, map) => map[val] || 1;
+        const weighCo2 = multi(co2, { "Low": 0.8, "Medium": 1.0, "High": 1.3 });
+        const weighDeg = multi(deg, { "Low": 0.7, "Moderate": 1.0, "High": 1.5 });
+        const weighFert = multi(fert, { "Poor": 1.4, "Moderate": 1.0, "Good": 0.7 });
+
+        let outcome = "Moderate";
+        let risk = 50 * weighCo2 * weighDeg * weighFert;
+
+        if (soil > 0.6 && rain > 600 && rain < 1500 && temp > 18 && temp < 30 && deg !== "High") {
+            outcome = "Highly Suitable";
+            risk = risk * 0.3;
+            document.getElementById('simOutcome').style.color = "#10b981";
+        } else if (soil < 0.35 || rain < 400 || rain > 2000 || temp > 38 || temp < 8 || deg === "High" || co2 === "High") {
+            outcome = "Unsuitable";
+            risk = Math.min(risk * 1.8, 100);
+            document.getElementById('simOutcome').style.color = "#ef4444";
+        } else {
+            outcome = "Moderate";
+            risk = Math.min(risk * 0.9, 80);
+            document.getElementById('simOutcome').style.color = "#f59e0b";
+        }
+
+        document.getElementById('simOutcome').innerText = outcome;
+        document.getElementById('simVulnerability').innerText = risk.toFixed(1) + "% Risk";
+        updateShapChart(soil, rain, temp, water);
+    }
+
+    function updateShapChart(s, r, t, w) {
+        const chartDiv = document.getElementById('shapChart');
+        if (chartDiv.innerText.includes('Rendering')) { chartDiv.innerText = ''; }
+
+        // Detect current theme
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const textColor = isDark ? '#fff' : '#1e293b';
+        const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.1)';
+        const radialColor = isDark ? 'rgba(148, 163, 184, 0.5)' : 'rgba(100, 116, 139, 0.5)';
+
+        const data = [{
+            type: 'scatterpolar',
+            r: [s * 100, Math.min((r / 2500) * 100, 100), Math.min(((t + 10) / 60) * 100, 100), w * 100, s * 100],
+            theta: ['Soil Health', 'Rainfall', 'Temperature', 'Water Index', 'Soil Health'],
+            fill: 'toself',
+            line: { color: '#10b981', width: 3 },
+            fillcolor: 'rgba(16, 185, 129, 0.3)'
+        }];
+
+        const layout = {
+            polar: {
+                radialaxis: {
+                    visible: true,
+                    range: [0, 100],
+                    color: radialColor,
+                    gridcolor: gridColor
+                },
+                bgcolor: 'rgba(0,0,0,0)',
+                angularaxis: {
+                    color: textColor,
+                    font: { size: 11, weight: 'bold' }
+                }
+            },
+            autosize: true,
+            showlegend: false,
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            margin: { t: 40, b: 40, l: 60, r: 60 }
+        };
+
+        Plotly.react('shapChart', data, layout, { responsive: true, displayModeBar: false });
+    }
+
+    window.onload = () => {
+        runMiniModel();
+    };
+
+    // Update chart when theme changes
+    const themeToggleBtn = document.getElementById('themeToggle');
+    if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', () => {
+            // Wait for theme to update, then refresh chart
+            setTimeout(() => {
+                const temp = getParamValue("Temperature_C");
+                const rain = getParamValue("Annual_Rainfall_mm");
+                const soil = getParamValue("Soil_Quality_Index");
+                const water = getParamValue("Water_Availability_Index");
+                updateShapChart(soil, rain, temp, water);
+            }, 100);
+        });
+    }
+</script>
+{% endblock %}

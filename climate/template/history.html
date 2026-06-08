@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% block main %}
+<style>
+    .history-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding-bottom: 5rem;
+    }
+
+    .header-panel {
+        padding: 3rem;
+        text-align: left;
+        margin-bottom: 2rem;
+        background: linear-gradient(135deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.9));
+        border-radius: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .history-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 1rem;
+    }
+
+    .history-row {
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 20px;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .history-row:hover {
+        background: rgba(255, 255, 255, 0.05);
+        transform: scale(1.005);
+    }
+
+    .history-td {
+        padding: 1.5rem;
+        color: var(--text-dim);
+        font-size: 0.95rem;
+    }
+
+    .history-td:first-child {
+        border-radius: 20px 0 0 20px;
+    }
+
+    .history-td:last-child {
+        border-radius: 0 20px 20px 0;
+    }
+
+    .status-badge {
+        padding: 0.5rem 1.2rem;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+    }
+
+    .highly-suitable {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+        border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .moderate {
+        background: rgba(245, 158, 11, 0.1);
+        color: #f59e0b;
+        border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+
+    .unsuitable {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .param-pill {
+        display: inline-block;
+        font-size: 0.8rem;
+        color: #94a3b8;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 0.2rem 0.6rem;
+        border-radius: 5px;
+        margin-right: 0.5rem;
+    }
+</style>
+
+
+
+<div class="history-container">
+    <div class="header-panel">
+        <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Prediction Intelligence Archive</h1>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <p style="color: var(--text-dim); margin: 0;">Historical record of climate impact simulations and land
+                suitability assessments.</p>
+            <a href="/analytics" class="btn btn-primary" style="padding: 0.6rem 1.25rem; font-size: 0.9rem;">
+                <i class="fas fa-chart-bar"></i> View Activity Insights
+            </a>
+        </div>
+    </div>
+
+
+
+    <table class="history-table">
+        <thead>
+            <tr
+                style="text-align: left; color: #64748b; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em;">
+                <th style="padding: 1rem 1.5rem;">Timestamp</th>
+                <th style="padding: 1rem 1.5rem;">Outcome</th>
+                <th style="padding: 1rem 1.5rem;">Key Parameters</th>
+                <th style="padding: 1rem 1.5rem;">Vulnerability</th>
+                <th style="padding: 1rem 1.5rem;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in history %}
+            <tr class="history-row">
+                <td class="history-td">
+                    <div style="color: #fff; font-weight: 600;">{{ item.timestamp|date:"M d, Y" }}</div>
+                    <div style="font-size: 0.8rem;">{{ item.timestamp|date:"H:i" }}</div>
+                </td>
+                <td class="history-td">
+                    <span class="status-badge 
+                        {% if item.outcome == 'Highly Suitable' %}highly-suitable
+                        {% elif item.outcome == 'Moderate' %}moderate
+                        {% else %}unsuitable{% endif %}">
+                        {{ item.outcome }}
+                    </span>
+                </td>
+                <td class="history-td">
+                    <span class="param-pill">Temp: {{ item.temperature }}°C</span>
+                    <span class="param-pill">Rain: {{ item.rainfall }}mm</span>
+                    <span class="param-pill">Soil: {{ item.soil_quality }}</span>
+                </td>
+                <td class="history-td">
+                    <div style="font-weight: 700; color: #fff;">{{ item.vulnerability|floatformat:1 }}%</div>
+                </td>
+                <td class="history-td">
+                    <div style="display: flex; gap: 0.5rem;">
+                        <a href="{% url 'detail_history' item.id %}" class="btn"
+                            style="padding: 0.5rem 1rem; font-size: 0.8rem; background: rgba(59, 130, 246, 0.1); color: #3b82f6; text-decoration: none; border: 1px solid rgba(59, 130, 246, 0.2);">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                        <a href="{% url 'delete_prediction' item.id %}" class="btn"
+                            onclick="return confirm('Are you sure you want to delete this prediction?')"
+                            style="padding: 0.5rem 1rem; font-size: 0.8rem; background: rgba(239, 68, 68, 0.1); color: #ef4444; text-decoration: none; border: 1px solid rgba(239, 68, 68, 0.2);">
+                            <i class="fas fa-trash"></i> Delete
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; padding: 4rem; color: #64748b;">
+                    <i class="fas fa-history" style="font-size: 3rem; margin-bottom: 1rem; display: block;"></i>
+                    No prediction history found. Start a new analysis to populate this archive.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

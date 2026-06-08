@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Button Test</title>
+    <style>
+        body {
+            background: #0f172a;
+            color: white;
+            padding: 40px;
+            font-family: Arial, sans-serif;
+        }
+
+        .test-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            margin: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .test-btn:hover {
+            background: #2563eb;
+        }
+
+        .test-btn.active {
+            background: #10b981;
+        }
+
+        #output {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Time Period Button Test</h1>
+    <p>Click the buttons below to test the updateEngine function:</p>
+
+    <div>
+        <button class="test-btn active" onclick="testUpdate(event, 'daily')">Daily</button>
+        <button class="test-btn" onclick="testUpdate(event, 'weekly')">Weekly</button>
+        <button class="test-btn" onclick="testUpdate(event, 'monthly')">Monthly</button>
+        <button class="test-btn" onclick="testUpdate(event, 'yearly')">Yearly</button>
+    </div>
+
+    <div id="output">
+        <strong>Console Output:</strong><br>
+        Click a button to see the result...
+    </div>
+
+    <script>
+        function testUpdate(e, period) {
+            console.log("=== Test Update Called ===");
+            console.log("Period:", period);
+            console.log("Event:", e);
+            console.log("Current Target:", e.currentTarget);
+
+            // Update button states
+            document.querySelectorAll('.test-btn').forEach(b => b.classList.remove('active'));
+            e.currentTarget.classList.add('active');
+
+            // Update output
+            const output = document.getElementById('output');
+            output.innerHTML = `
+                <strong>Console Output:</strong><br>
+                ✓ Function called successfully!<br>
+                Period: <span style="color: #10b981">${period}</span><br>
+                Event type: <span style="color: #3b82f6">${e.type}</span><br>
+                Button text: <span style="color: #f59e0b">${e.currentTarget.textContent}</span><br>
+                <br>
+                <em>Check browser console (F12) for detailed logs</em>
+            `;
+        }
+
+        console.log("Test page loaded successfully!");
+        console.log("testUpdate function available:", typeof testUpdate === 'function');
+    </script>
+</body>
+
+</html>

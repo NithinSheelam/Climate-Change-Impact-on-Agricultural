@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% block main %}
+<style>
+    .data-card {
+        margin-bottom: 2rem;
+    }
+
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+        border-radius: 15px;
+        background: rgba(0, 0, 0, 0.2);
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        color: var(--text-main);
+    }
+
+    th {
+        background: var(--primary);
+        color: white;
+        text-align: left;
+        padding: 1rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.05em;
+    }
+
+    td {
+        padding: 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        font-size: 0.95rem;
+    }
+
+    tr:hover {
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .metric-card {
+        padding: 1.5rem;
+        text-align: center;
+        border-top: 4px solid var(--primary);
+    }
+
+    .metric-label {
+        font-size: 0.85rem;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+    }
+
+    .metric-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--text-main);
+    }
+
+    .upload-section {
+        max-width: 600px;
+        margin: 4rem auto;
+        text-align: center;
+    }
+
+    .file-input-wrapper {
+        border: 2px dashed rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        padding: 3rem;
+        margin-bottom: 2rem;
+        transition: all 0.3s ease;
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    .file-input-wrapper:hover {
+        border-color: var(--primary);
+        background: rgba(16, 185, 129, 0.05);
+    }
+
+    .file-input-wrapper i {
+        font-size: 3rem;
+        color: var(--primary);
+        margin-bottom: 1rem;
+    }
+</style>
+
+{% if algorithm %}
+<div class="page-header">
+    <h1>Analysis Results</h1>
+    <p>Performance metrics for the {{ algorithm }} model.</p>
+</div>
+
+<div class="metric-grid">
+    <div class="glass-panel metric-card">
+        <div class="metric-label">Accuracy</div>
+        <div class="metric-value">{{ accuracy|stringformat:".2f" }}%</div>
+    </div>
+    <div class="glass-panel metric-card">
+        <div class="metric-label">Precision</div>
+        <div class="metric-value">{{ precision|stringformat:".2f" }}%</div>
+    </div>
+    <div class="glass-panel metric-card">
+        <div class="metric-label">Recall</div>
+        <div class="metric-value">{{ recall|stringformat:".2f" }}%</div>
+    </div>
+    <div class="glass-panel metric-card">
+        <div class="metric-label">F1 Score</div>
+        <div class="metric-value">{{ fscore|stringformat:".2f" }}%</div>
+    </div>
+</div>
+{% endif %}
+
+{% if upload %}
+<div class="upload-section">
+    <div class="page-header">
+        <h1>Upload Dataset</h1>
+        <p>Select a CSV file containing agricultural climate data to train the models.</p>
+    </div>
+
+    <form action="{% url 'upload' %}" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="file-input-wrapper">
+            <i class="fas fa-file-csv"></i>
+            <input type="file" id="dataset" name="file" required style="display: block; margin: 0 auto;">
+            <p style="margin-top: 1rem; color: var(--text-dim); font-size: 0.9rem;">Maximum file size: 10MB</p>
+        </div>
+        <button type="submit" class="btn btn-primary" style="padding: 1rem 3rem;">
+            <i class="fas fa-upload"></i> Upload & Process
+        </button>
+    </form>
+</div>
+{% endif %}
+
+{% if temp %}
+<div class="page-header" style="margin-top: 3rem;">
+    <h2>Data Preview</h2>
+    <p>Showing the first rows of the processed dataset.</p>
+</div>
+<div class="glass-panel data-card">
+    <div class="table-responsive">
+        {{ temp|safe }}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

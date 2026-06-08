@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block main %}
+<style>
+    .page-header {
+        margin-bottom: 2rem;
+    }
+
+    .page-header h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: linear-gradient(to right, var(--primary), var(--accent));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-header p {
+        color: var(--text-dim);
+        font-size: 1.1rem;
+        transition: color 0.3s ease;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2rem;
+    }
+
+    .input-group {
+        margin-bottom: 0.5rem;
+    }
+
+    .input-group label {
+        display: block;
+        margin-bottom: 0.75rem;
+        color: var(--text-main);
+        font-size: 0.95rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        transition: color 0.3s ease;
+    }
+
+    .input-group select,
+    .input-group input {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        background: var(--hover-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        color: var(--text-main);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    [data-theme="dark"] .input-group select,
+    [data-theme="dark"] .input-group input {
+        background: rgba(15, 23, 42, 0.6);
+    }
+
+    .input-group select:focus,
+    .input-group input:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: var(--card-bg);
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+    }
+
+    [data-theme="dark"] .input-group select:focus,
+    [data-theme="dark"] .input-group input:focus {
+        background: rgba(15, 23, 42, 0.8);
+    }
+
+    .input-group input::placeholder {
+        color: var(--text-dim);
+        opacity: 0.6;
+    }
+
+    .input-group select option {
+        background: var(--card-bg);
+        color: var(--text-main);
+    }
+
+    [data-theme="dark"] .input-group select option {
+        background: #1e293b;
+        color: white;
+    }
+
+    .submit-area {
+        grid-column: span 2;
+        margin-top: 1.5rem;
+    }
+
+    .analysis-btn {
+        width: 100%;
+        padding: 1.2rem;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+        border: none;
+        border-radius: 15px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .analysis-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px rgba(16, 185, 129, 0.3);
+        filter: brightness(1.1);
+    }
+
+    @media (max-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .submit-area {
+            grid-column: span 1;
+        }
+    }
+</style>
+
+<div class="page-header">
+    <h1>Suitability Prediction</h1>
+    <p>Configure the environmental parameters to analyze land suitability across Eurasia.</p>
+</div>
+
+<div class="glass-panel">
+    <form action="" method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            {% for field, label in feature_labels.items %}
+            <div class="input-group">
+                <label for="{{ field }}">{{ label }}</label>
+
+                {% if field == 'Irrigation_Level' %}
+                <select id="{{ field }}" name="{{ field }}">
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                </select>
+                {% elif field == 'CO2_Emission_Scenario' %}
+                <select id="{{ field }}" name="{{ field }}">
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                </select>
+                {% elif field == 'Fertilizer_Access' %}
+                <select id="{{ field }}" name="{{ field }}">
+                    <option value="Poor">Poor</option>
+                    <option value="Moderate">Moderate</option>
+                    <option value="Good">Good</option>
+                </select>
+                {% elif field == 'Land_Degradation_Risk' %}
+                <select id="{{ field }}" name="{{ field }}">
+                    <option value="Low">Low</option>
+                    <option value="Moderate">Moderate</option>
+                    <option value="High">High</option>
+                </select>
+                {% else %}
+                <input type="number" step="any" id="{{ field }}" name="{{ field }}" placeholder="Enter value" required>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <div class="submit-area">
+                <button type="submit" class="analysis-btn">
+                    <i class="fas fa-microscope"></i> Run Suitability Analysis
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

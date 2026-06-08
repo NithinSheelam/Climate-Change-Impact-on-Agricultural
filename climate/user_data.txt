@@ -1,0 +1,3 @@
+Total Users: 2
+ID: 1 | Username: admin | Email: admin@gmail.com | Staff: True
+ID: 2 | Username: rishi | Email: rishi@example.com | Staff: True
